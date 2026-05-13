@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brief — job search wireframe</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --paper: #ffffff;
+    --ink: #17171a;
+    --ink-2: #4a4a52;
+    --ink-3: #8a8a92;
+    --line: #e4e1d9;
+    --line-2: #efece6;
+    --accent: oklch(0.52 0.12 264);
+    --accent-soft: oklch(0.96 0.02 264);
+    --warn: oklch(0.62 0.13 55);
+    --good: oklch(0.6 0.11 150);
+  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+
+  /* Wireframe primitives shared across all artboards */
+  .ab { background: var(--paper); color: var(--ink); width: 100%; height: 100%; overflow: hidden; }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .hr { height: 1px; background: var(--line); border: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.ghost { background: transparent; border-color: transparent; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--bg); color: var(--ink-2); font-size: 12px; border: 1px solid var(--line); }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field input, .field select, .field textarea {
+    height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); outline: none;
+  }
+  .field textarea { height: auto; padding: 10px 12px; resize: none; }
+  .field label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .imgph {
+    background:
+      repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,0.04) 6px 7px),
+      var(--line-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-3); font-family: "SF Mono", ui-monospace, monospace; font-size: 11px;
+    border-radius: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); display: inline-block; }
+  .badge-new { background: var(--accent); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="brand.jsx"></script>
+  <script type="text/babel" src="onboarding.jsx"></script>
+  <script type="text/babel" src="dashboard.jsx"></script>
+  <script type="text/babel" src="settings.jsx"></script>
+  <script type="text/babel" src="email.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
