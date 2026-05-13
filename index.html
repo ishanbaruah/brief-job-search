@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brief — daily job digest</title>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #f5f3ee; --paper: #fff; --ink: #17171a; --ink-2: #4a4a52; --ink-3: #8a8a92;
+  --line: #e4e1d9; --line-2: #efece6;
+  --accent: #3b4ac8; --accent-soft: #eef0ff;
+  --good: oklch(0.6 0.11 150); --warn: oklch(0.62 0.13 55);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#root { height: 100%; display: flex; flex-direction: column; }
+
+/* ── Primitives ── */
+.ab   { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; height: 100vh; }
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-family: "SF Mono", ui-monospace, monospace; }
+.hr   { height: 1px; background: var(--line); border: 0; margin: 0; }
+.btn  { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.primary:hover { opacity: .88; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--bg); }
+.btn:disabled { opacity: .45; cursor: default; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--bg); color: var(--ink-2); font-size: 12px; border: 1px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; }
+.chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chip:hover { border-color: var(--ink-3); }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 500; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.field input, .field select, .field textarea {
+  height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; font: inherit; font-size: 14px; color: var(--ink); outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { height: auto; padding: 10px 12px; resize: none; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.imgph {
+  background: repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.04) 6px 7px), var(--line-2);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink-3); font-family: "SF Mono", monospace; font-size: 11px; border-radius: 6px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); display: inline-block; flex-shrink: 0; }
+.badge-new { background: var(--accent); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; letter-spacing: .04em; }
+.tag-input-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; min-height: 42px; background: #fff; cursor: text; }
+.tag-input-row:focus-within { border-color: var(--accent); }
+.tag-input-row input { border: 0; outline: none; font: inherit; font-size: 13px; color: var(--ink); background: transparent; min-width: 80px; flex: 1; height: 22px; padding: 0; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+/* ── Loading ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 24px; height: 24px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .7s linear infinite; }
+
+/* ── Sidebar ── */
+.side-nav-link { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 500; color: var(--ink); }
+.side-nav-link:hover { background: var(--bg); }
+.side-nav-link.active { background: var(--ink); color: #fff; }
+
+/* ── Toast ── */
+@keyframes fadein { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; z-index: 999; animation: fadein .2s ease; pointer-events: none; }
+
+/* ── Auth ── */
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 24px; }
+.auth-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 40px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 24px; }
+.auth-card .field input { width: 100%; }
+.auth-err { background: #fff0f0; border: 1px solid #fcd0d0; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #c0392b; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── Auth token ──────────────────────────────────────────────
+const getToken  = ()      => localStorage.getItem('brief_token');
+const setToken  = (t)     => localStorage.setItem('brief_token', t);
+const clearToken = ()     => localStorage.removeItem('brief_token');
+const authHeader = ()     => { const t = getToken(); return t ? { 'Authorization': `Bearer ${t}` } : {}; };
+
+// ─── API helpers ─────────────────────────────────────────────
+const handle401 = (r) => { if (r.status === 401) { clearToken(); window.location.reload(); } return r; };
+const api = {
+  get:  (url)       => fetch(url, { headers: authHeader() }).then(handle401).then(r => r.json()),
+  post: (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeader() }, body: JSON.stringify(body) }).then(handle401).then(r => r.json()),
+  upload: (url, file) => {
+    const fd = new FormData(); fd.append('cv', file);
+    return fetch(url, { method: 'POST', headers: authHeader(), body: fd }).then(handle401).then(r => r.json());
+  },
+};
+
+// ─── Auth screens ────────────────────────────────────────────
+const AuthScreen = ({ onAuth }) => {
+  const [mode, setMode]       = useState('login'); // 'login' | 'signup'
+  const [name, setName]       = useState('');
+  const [email, setEmail]     = useState('');
+  const [password, setPass]   = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError(''); setLoading(true);
+    try {
+      const body = mode === 'signup' ? { name, email, password } : { email, password };
+      const r = await fetch(`/api/auth/${mode}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+      if (r.error) { setError(r.error); return; }
+      setToken(r.token);
+      onAuth({ name: r.name, email: r.email, onboardingComplete: r.onboardingComplete });
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div style={{ textAlign:'center' }}>
+          <div style={{ marginBottom:12 }}><Logo size={22} /></div>
+          <h1 style={{ fontSize:22, fontWeight:600, margin:'0 0 4px', letterSpacing:'-0.02em' }}>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+          <p style={{ fontSize:14, color:'var(--ink-3)', margin:0 }}>{mode === 'login' ? 'Sign in to your job digest' : 'Start your personalised job digest'}</p>
+        </div>
+
+        {error && <div className="auth-err">{error}</div>}
+
+        <form onSubmit={submit} style={{ display:'flex', flexDirection:'column', gap:14 }}>
+          {mode === 'signup' && (
+            <div className="field">
+              <label>Your name</label>
+              <input value={name} onChange={e => setName(e.target.value)} placeholder="Alex Tan" autoComplete="name" />
+            </div>
+          )}
+          <div className="field">
+            <label>Email</label>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" required autoComplete="email" />
+          </div>
+          <div className="field">
+            <label>Password</label>
+            <input type="password" value={password} onChange={e => setPass(e.target.value)} placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'} required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+          </div>
+          <button type="submit" className="btn primary" style={{ height:44, fontSize:15, marginTop:4 }} disabled={loading}>
+            {loading ? <span className="spinner" style={{ width:16, height:16 }} /> : mode === 'login' ? 'Sign in' : 'Create account'}
+          </button>
+        </form>
+
+        <div style={{ textAlign:'center', fontSize:13, color:'var(--ink-3)' }}>
+          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+          <button className="btn ghost" style={{ height:'auto', padding:'0 4px', fontSize:13, fontWeight:600, color:'var(--ink)' }} onClick={() => { setMode(m => m === 'login' ? 'signup' : 'login'); setError(''); }}>
+            {mode === 'login' ? 'Sign up' : 'Sign in'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Logo ────────────────────────────────────────────────────
+const Logo = ({ size = 18 }) => (
+  <span style={{ display:'inline-flex', alignItems:'center', gap:8, fontSize:size, fontWeight:600, letterSpacing:'-0.02em' }}>
+    <span style={{ width:size, height:size, borderRadius:4, background:'var(--ink)', display:'inline-block', position:'relative' }}>
+      <span style={{ position:'absolute', inset:3, borderRadius:2, background:'#fff', opacity:0.9, clipPath:'polygon(0 0,60% 0,60% 100%,0 100%)' }} />
+    </span>
+    Brief
+  </span>
+);
+
+// ─── Tag input ────────────────────────────────────────────────
+const TagInput = ({ tags, onChange, placeholder = '+ add' }) => {
+  const [input, setInput] = useState('');
+  const inputRef = useRef(null);
+  const add = (val) => {
+    const v = val.trim();
+    if (v && !tags.includes(v)) onChange([...tags, v]);
+    setInput('');
+  };
+  const remove = (tag) => onChange(tags.filter(t => t !== tag));
+  return (
+    <div className="tag-input-row" onClick={() => inputRef.current?.focus()}>
+      {tags.map(t => (
+        <span key={t} className="chip active" style={{ height:24, fontSize:12 }}>
+          {t}
+          <span onClick={e => { e.stopPropagation(); remove(t); }} style={{ marginLeft:4, cursor:'pointer', opacity:.7, lineHeight:1 }}>×</span>
+        </span>
+      ))}
+      <input ref={inputRef} value={input} placeholder={tags.length ? '' : placeholder}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(input); } if (e.key === 'Backspace' && !input && tags.length) remove(tags[tags.length-1]); }} />
+    </div>
+  );
+};
+
+// ─── Toast ───────────────────────────────────────────────────
+let toastTimer;
+const useToast = () => {
+  const [msg, setMsg] = useState('');
+  const show = useCallback((m) => {
+    setMsg(m); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => setMsg(''), 3000);
+  }, []);
+  return [msg, show];
+};
+
+// ─── Sidebar + TopBar ─────────────────────────────────────────
+const SideRail = ({ active, counts = {}, onNav, onLogout }) => {
+  const items = [
+    { id:'jobs',     label:'Jobs feed',  count: counts.total },
+    { id:'saved',    label:'Saved',      count: counts.saved },
+    { id:'applied',  label:'Applied',    count: counts.applied },
+    { id:'archived', label:'Archived',   count: null },
+  ];
+  const sources = ['Remotive','Arbeitnow','The Muse'];
+  return (
+    <aside style={{ width:220, borderRight:'1px solid var(--line)', padding:'20px 14px', display:'flex', flexDirection:'column', gap:18, background:'#fbfaf6', flexShrink:0 }}>
+      <div style={{ padding:'0 6px' }}><Logo /></div>
+      <div>
+        <div className="label" style={{ padding:'0 8px 6px' }}>Inbox</div>
+        <nav style={{ display:'flex', flexDirection:'column', gap:1 }}>
+          {items.map(it => (
+            <a key={it.id} href="#" className={`side-nav-link${active===it.id?' active':''}`}
+               onClick={e => { e.preventDefault(); onNav(it.id); }}>
+              <span>{it.label}</span>
+              {it.count != null && <span style={{ fontSize:12, opacity:.7 }}>{it.count}</span>}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div>
+        <div className="label" style={{ padding:'0 8px 6px' }}>Sources</div>
+        <nav style={{ display:'flex', flexDirection:'column', gap:1 }}>
+          {sources.map(s => (
+            <div key={s} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'7px 10px', fontSize:14, color:'var(--ink-2)' }}>
+              <span style={{ display:'flex', alignItems:'center', gap:8 }}>
+                <span style={{ width:6, height:6, borderRadius:'50%', background:'var(--good)' }} />
+                {s}
+              </span>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div style={{ marginTop:'auto' }}>
+        <div style={{ padding:12, borderRadius:10, background:'#fff', border:'1px solid var(--line)', display:'flex', alignItems:'center', gap:10 }}>
+          <div style={{ width:28, height:28, borderRadius:14, background:'#e6e3d8', flexShrink:0 }} />
+          <div style={{ minWidth:0 }}>
+            <div style={{ fontSize:13, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{counts.userName || 'You'}</div>
+            <div style={{ display:'flex', gap:4 }}>
+              <button className="btn ghost" style={{ fontSize:11, height:'auto', padding:'2px 0', color:'var(--ink-3)' }} onClick={() => onNav('settings')}>Settings</button>
+              <button className="btn ghost" style={{ fontSize:11, height:'auto', padding:'2px 0', color:'var(--ink-3)' }} onClick={onLogout}>Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+const TopBar = ({ title, subtitle, right }) => (
+  <div style={{ height:64, borderBottom:'1px solid var(--line)', padding:'0 28px', display:'flex', alignItems:'center', justifyContent:'space-between', background:'#fff', flexShrink:0 }}>
+    <div>
+      <div style={{ fontSize:16, fontWeight:600 }}>{title}</div>
+      {subtitle && <div style={{ fontSize:12, color:'var(--ink-3)' }}>{subtitle}</div>}
+    </div>
+    <div style={{ display:'flex', alignItems:'center', gap:8 }}>{right}</div>
+  </div>
+);
+
+// ─── Match Ring ───────────────────────────────────────────────
+const MatchRing = ({ pct }) => {
+  const r = 14, c = 2 * Math.PI * r;
+  return (
+    <div style={{ position:'relative', width:36, height:36, flexShrink:0 }}>
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r={r} fill="none" stroke="var(--line)" strokeWidth="3" />
+        <circle cx="18" cy="18" r={r} fill="none" stroke="var(--ink)" strokeWidth="3"
+          strokeDasharray={c} strokeDashoffset={c - (pct/100)*c}
+          strokeLinecap="round" transform="rotate(-90 18 18)" />
+      </svg>
+      <span style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:10, fontWeight:600 }}>{pct}</span>
+    </div>
+  );
+};
+
+const CompanyMark = ({ co }) => (
+  <div style={{ width:36, height:36, borderRadius:8, background:'#fbfaf6', border:'1px solid var(--line)', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize:14, flexShrink:0 }}>
+    {(co||'?')[0]}
+  </div>
+);
+
+// ─── ONBOARDING ──────────────────────────────────────────────
+const OnbShell = ({ step, title, lede, children, onBack, onNext, nextLabel = 'Continue', loading, canNext = true }) => (
+  <div className="ab">
+    <div style={{ height:56, padding:'0 28px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid var(--line)', flexShrink:0 }}>
+      <Logo />
+      <div style={{ display:'flex', alignItems:'center', gap:14 }}>
+        {[1,2,3].map(n => (
+          <div key={n} style={{ display:'flex', alignItems:'center', gap:8 }}>
+            <div style={{ width:22, height:22, borderRadius:11, background:n<=step?'var(--ink)':'#fff', border:'1px solid', borderColor:n<=step?'var(--ink)':'var(--line)', color:n<=step?'#fff':'var(--ink-3)', fontSize:11, fontWeight:600, display:'flex', alignItems:'center', justifyContent:'center' }}>{n}</div>
+            <span style={{ fontSize:12, color:n===step?'var(--ink)':'var(--ink-3)', fontWeight:n===step?600:400 }}>{['CV','Preferences','Location'][n-1]}</span>
+            {n < 3 && <span style={{ width:16, height:1, background:'var(--line)' }} />}
+          </div>
+        ))}
+      </div>
+      <span style={{ fontSize:12, color:'var(--ink-3)' }}>Step {step} of 3</span>
+    </div>
+
+    <div style={{ flex:1, padding:'40px 80px 24px', display:'flex', flexDirection:'column', gap:28, overflow:'auto' }}>
+      <div>
+        <div className="label" style={{ marginBottom:8 }}>Onboarding</div>
+        <h1 style={{ fontSize:30, margin:0, fontWeight:600, letterSpacing:'-0.02em' }}>{title}</h1>
+        <p style={{ fontSize:15, color:'var(--ink-2)', marginTop:8, maxWidth:560, lineHeight:1.5 }}>{lede}</p>
+      </div>
+      <div style={{ flex:1, minHeight:0 }}>{children}</div>
+    </div>
+
+    <div style={{ height:72, padding:'0 80px', borderTop:'1px solid var(--line)', display:'flex', alignItems:'center', justifyContent:'space-between', background:'#fbfaf6', flexShrink:0 }}>
+      <button className="btn ghost" style={{ visibility:step>1?'visible':'hidden' }} onClick={onBack}>← Back</button>
+      <button className="btn primary" onClick={onNext} disabled={loading || !canNext}>
+        {loading ? <span className="spinner" style={{ width:16, height:16 }} /> : `${nextLabel} →`}
+      </button>
+    </div>
+  </div>
+);
+
+// Step 1: CV Upload
+const Step1 = ({ data, onUpdate, onNext, loading }) => {
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef(null);
+
+  const handleFile = (file) => {
+    if (file) onUpdate({ file, filename: file.name });
+  };
+
+  return (
+    <OnbShell step={1} title="Upload your CV" nextLabel={data.parsed ? 'Continue' : 'Continue'}
+      lede="We'll extract your skills and titles to seed your job search. PDF or DOCX, up to 10 MB. Nothing is shared — only used to match listings."
+      onNext={onNext} loading={loading} canNext={!!data.file}>
+      <div style={{ display:'grid', gridTemplateColumns:'1.2fr 1fr', gap:24, height:'100%', minHeight:280 }}>
+        {/* Dropzone */}
+        <div
+          style={{ border:`1.5px dashed ${dragging?'var(--accent)':'#c6c2b6'}`, borderRadius:12, background: dragging?'var(--accent-soft)':'#fbfaf6', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:14, padding:24, transition:'all .15s', cursor:'pointer' }}
+          onDragOver={e => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={e => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
+          onClick={() => fileRef.current?.click()}>
+          <input ref={fileRef} type="file" accept=".pdf,.doc,.docx,.txt" style={{ display:'none' }} onChange={e => handleFile(e.target.files[0])} />
+          <div style={{ width:44, height:54, borderRadius:4, background:'#fff', border:'1px solid var(--line)', position:'relative' }}>
+            <div style={{ position:'absolute', top:10, left:8, right:8,  height:3, background:'var(--line-2)' }} />
+            <div style={{ position:'absolute', top:18, left:8, right:16, height:3, background:'var(--line-2)' }} />
+            <div style={{ position:'absolute', top:26, left:8, right:12, height:3, background:'var(--line-2)' }} />
+          </div>
+          <div style={{ textAlign:'center' }}>
+            <div style={{ fontSize:15, fontWeight:600 }}>{data.filename ? data.filename : 'Drop your CV here'}</div>
+            <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:4 }}>or click to browse · PDF, DOCX up to 10 MB</div>
+          </div>
+          {!data.filename && <button className="btn" onClick={e => { e.stopPropagation(); fileRef.current?.click(); }}>Choose file</button>}
+          {data.filename && !data.parsed && !loading && <span className="pill">File selected — click Continue to parse</span>}
+        </div>
+
+        {/* Parsed preview */}
+        <div className="card" style={{ padding:18, display:'flex', flexDirection:'column', gap:12 }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+            <span className="label">Parsed preview</span>
+            {data.parsed && <span className="pill">auto-detected</span>}
+          </div>
+          {data.parsed ? (
+            <>
+              <div>
+                <div style={{ fontSize:18, fontWeight:600 }}>{data.parsed.name || '—'}</div>
+                <div style={{ fontSize:13, color:'var(--ink-2)' }}>
+                  {data.parsed.cvTitles?.[0] || 'Engineer'} · {data.parsed.experienceYears || 0} yrs
+                </div>
+              </div>
+              <hr className="hr" />
+              <div>
+                <div style={{ fontSize:12, color:'var(--ink-3)', marginBottom:6 }}>Recent titles</div>
+                <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                  {(data.parsed.cvTitles || []).slice(0,3).map(t => <span key={t} className="chip">{t}</span>)}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize:12, color:'var(--ink-3)', marginBottom:6 }}>Skills detected ({(data.parsed.cvSkills||[]).length})</div>
+                <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                  {(data.parsed.cvSkills || []).slice(0,10).map(s => <span key={s} className="chip">{s}</span>)}
+                  {(data.parsed.cvSkills||[]).length > 10 && <span style={{ fontSize:12, color:'var(--ink-3)', alignSelf:'center' }}>+{data.parsed.cvSkills.length-10} more</span>}
+                </div>
+              </div>
+              <div style={{ marginTop:'auto', fontSize:12, color:'var(--ink-3)' }}>Edit any field on the next step.</div>
+            </>
+          ) : (
+            <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--ink-3)', fontSize:13, flexDirection:'column', gap:8 }}>
+              <div>No CV uploaded yet</div>
+              <div style={{ fontSize:11 }}>Upload a file to see the parsed preview</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </OnbShell>
+  );
+};
+
+// Step 2: Preferences
+const Step2 = ({ data, onUpdate, onBack, onNext }) => {
+  const toggle = (field, val) => {
+    const cur = data[field] || [];
+    onUpdate({ [field]: cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val] });
+  };
+  const Chips = ({ field, options }) => (
+    <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+      {options.map(o => (
+        <span key={o} className={`chip${(data[field]||[]).includes(o)?' active':''}`} onClick={() => toggle(field, o)}>{o}</span>
+      ))}
+    </div>
+  );
+  return (
+    <OnbShell step={2} title="What are you looking for?"
+      lede="These shape every morning digest. You can tweak them anytime in Settings."
+      onBack={onBack} onNext={onNext}>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:24 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+          <div className="field">
+            <label>Target role(s)</label>
+            <TagInput tags={data.roles||[]} onChange={v => onUpdate({ roles:v })} placeholder="+ add role" />
+          </div>
+          <div className="field">
+            <label>Seniority</label>
+            <Chips field="seniority" options={['Junior','Mid','Senior','Staff+','Lead']} />
+          </div>
+          <div className="field">
+            <label>Work type</label>
+            <Chips field="workType" options={['Full-time','Contract','Part-time']} />
+          </div>
+          <div className="field">
+            <label>Min. salary (annual)</label>
+            <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+              <div style={{ flex:1, height:4, background:'var(--line)', borderRadius:2, position:'relative' }}>
+                <div style={{ position:'absolute', left:0, width:`${Math.min(((data.minSalary||0) / 200000)*100, 100)}%`, top:0, bottom:0, background:'var(--ink)', borderRadius:2 }} />
+                <input type="range" min={0} max={200000} step={5000} value={data.minSalary||0}
+                  onChange={e => onUpdate({ minSalary: parseInt(e.target.value) })}
+                  style={{ position:'absolute', inset:0, opacity:0, cursor:'pointer', width:'100%' }} />
+                <div style={{ position:'absolute', left:`${Math.min(((data.minSalary||0)/200000)*100,100)}%`, top:-6, width:16, height:16, borderRadius:8, background:'#fff', border:'2px solid var(--ink)', transform:'translateX(-50%)', pointerEvents:'none' }} />
+              </div>
+              <div style={{ display:'flex', alignItems:'center', gap:4 }}>
+                <select value={data.salaryCurrency||'EUR'} onChange={e => onUpdate({ salaryCurrency:e.target.value })}
+                  style={{ height:32, border:'1px solid var(--line)', borderRadius:6, font:'inherit', fontSize:12, background:'#fff', padding:'0 6px' }}>
+                  <option>EUR</option><option>USD</option><option>GBP</option>
+                </select>
+                <span className="mono" style={{ fontSize:13, fontWeight:600 }}>
+                  {(data.salaryCurrency||'EUR') === 'EUR' ? '€' : (data.salaryCurrency||'EUR') === 'GBP' ? '£' : '$'}{((data.minSalary||0)/1000).toFixed(0)}k
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+          <div className="field">
+            <label>Must-have skills</label>
+            <TagInput tags={data.mustHaveSkills||[]} onChange={v => onUpdate({ mustHaveSkills:v })} placeholder="TypeScript, React…" />
+          </div>
+          <div className="field">
+            <label>Nice-to-have</label>
+            <TagInput tags={data.niceToHaveSkills||[]} onChange={v => onUpdate({ niceToHaveSkills:v })} placeholder="GraphQL, AWS…" />
+          </div>
+          <div className="field">
+            <label>Exclude industries</label>
+            <TagInput tags={data.excludeIndustries||[]} onChange={v => onUpdate({ excludeIndustries:v })} placeholder="Crypto, Gambling…" />
+          </div>
+          <div className="field">
+            <label>Company size</label>
+            <Chips field="companySizes" options={['1–10','11–50','51–200','201–1k','1k+']} />
+          </div>
+        </div>
+      </div>
+    </OnbShell>
+  );
+};
+
+// Step 3: Location + Delivery
+const Step3 = ({ data, userData, onUpdate, onBack, onNext, loading }) => {
+  const toggle = (field, val) => {
+    const cur = data[field] || [];
+    onUpdate({ [field]: cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val] });
+  };
+  return (
+    <OnbShell step={3} title="Where, and when should we email you?"
+      lede="Mix locations and remote policies. We'll send one digest each morning at the time you choose."
+      onBack={onBack} onNext={onNext} nextLabel="Finish setup" loading={loading}>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:24 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+          <div className="field">
+            <label>Locations</label>
+            <TagInput tags={data.cities||[]} onChange={v => onUpdate({ cities:v })} placeholder="+ add city or country" />
+          </div>
+          <div className="field">
+            <label>Remote policy</label>
+            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+              {['On-site','Hybrid','Remote (EU)','Remote (Global)'].map(s => (
+                <span key={s} className={`chip${(data.remotePolicy||[]).includes(s)?' active':''}`} onClick={() => toggle('remotePolicy', s)}>{s}</span>
+              ))}
+            </div>
+          </div>
+          <div className="field">
+            <label>Relocation</label>
+            <div style={{ display:'flex', gap:6 }}>
+              {['Yes, paid','Yes, self','No'].map(s => (
+                <span key={s} className={`chip${data.relocation===s?' active':''}`} onClick={() => onUpdate({ relocation:s })}>{s}</span>
+              ))}
+            </div>
+          </div>
+          <div className="field">
+            <label>Visa sponsorship needed?</label>
+            <div style={{ display:'flex', gap:6 }}>
+              <span className={`chip${data.visaSponsorship?' active':''}`} onClick={() => onUpdate({ visaSponsorship:true })}>Yes</span>
+              <span className={`chip${!data.visaSponsorship?' active':''}`} onClick={() => onUpdate({ visaSponsorship:false })}>No</span>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+          <div className="card" style={{ padding:16, display:'flex', flexDirection:'column', gap:12 }}>
+            <div className="label">Morning digest</div>
+            <div className="field">
+              <label>Your name</label>
+              <input value={userData.name||''} onChange={e => onUpdate({ _userName: e.target.value })} placeholder="Alex Tan" />
+            </div>
+            <div className="field">
+              <label>Email</label>
+              <input type="email" value={data.digestEmail||''} onChange={e => onUpdate({ digestEmail:e.target.value })} placeholder="you@gmail.com" />
+            </div>
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+              <div className="field">
+                <label>Send at</label>
+                <select value={data.digestTime||'08:00'} onChange={e => onUpdate({ digestTime:e.target.value })}>
+                  {['06:00','07:00','08:00','09:00','10:00'].map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label>Timezone</label>
+                <select value={data.digestTimezone||'Europe/Berlin'} onChange={e => onUpdate({ digestTimezone:e.target.value })}>
+                  <option>Europe/Berlin</option>
+                  <option>Europe/London</option>
+                  <option>America/New_York</option>
+                  <option>America/Los_Angeles</option>
+                  <option>Asia/Singapore</option>
+                </select>
+              </div>
+            </div>
+            <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:12, color:'var(--ink-2)' }}>
+              <span className="dot" style={{ background:'var(--good)' }} />
+              We'll send from <span className="mono" style={{ marginLeft:4 }}>digest@brief.app</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </OnbShell>
+  );
+};
+
+// ─── DASHBOARD ───────────────────────────────────────────────
+const JobRow = ({ job, selected, onClick }) => (
+  <div style={{ padding:'14px 18px', display:'grid', gridTemplateColumns:'auto 1fr auto auto', gap:14, alignItems:'center', background:selected?'#fbfaf6':'#fff', borderLeft:`2px solid ${selected?'var(--ink)':'transparent'}`, cursor:'pointer' }}
+    onClick={onClick}>
+    <CompanyMark co={job.company} />
+    <div style={{ minWidth:0 }}>
+      <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+        <span style={{ fontSize:14, fontWeight:600 }}>{job.title}</span>
+        {job.status==='saved' && <span className="pill" style={{ background:'#fff3cd', color:'#856404' }}>Saved</span>}
+        {job.status==='applied' && <span className="pill" style={{ background:'#d4edda', color:'#155724' }}>Applied</span>}
+        {job.postedAgo && job.postedAgo.includes('h') && parseInt(job.postedAgo) < 12 && <span className="badge-new">NEW</span>}
+      </div>
+      <div style={{ fontSize:13, color:'var(--ink-2)', marginTop:2 }}>
+        {job.company} · {job.location}{job.salaryText ? ` · ${job.salaryText}` : ''}
+      </div>
+      <div style={{ display:'flex', gap:6, marginTop:8, flexWrap:'wrap' }}>
+        {(job.tags||[]).slice(0,3).map(t => <span key={t} className="chip" style={{ height:22, fontSize:11 }}>{t}</span>)}
+        <span className="chip" style={{ height:22, fontSize:11, background:'transparent', borderStyle:'dashed' }}>via {job.source}</span>
+      </div>
+    </div>
+    <div style={{ textAlign:'right', fontSize:11, color:'var(--ink-3)' }}>{job.postedAgo}</div>
+    <MatchRing pct={job.matchScore} />
+  </div>
+);
+
+const Dashboard = ({ jobs, loading, total, filter, onFilter, onSelectJob, selectedId, onNav, userName, onRunScan, scanning, onLogout }) => {
+  const [search, setSearch] = useState('');
+  const counts = {
+    total, saved: jobs.filter(j => j.status==='saved').length,
+    applied: jobs.filter(j => j.status==='applied').length,
+    userName,
+  };
+  const filters = [
+    { id:'all', label:`All · ${total}` },
+    { id:'remote', label:`Remote · ${jobs.filter(j=>j.remote).length}` },
+    { id:'saved', label:`Saved · ${counts.saved}` },
+    { id:'Match≥80', label:`Match ≥ 80%` },
+  ];
+  const displayed = jobs.filter(j => {
+    if (search) { const q = search.toLowerCase(); return j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || (j.tags||[]).some(t => t.toLowerCase().includes(q)); }
+    if (filter === 'remote') return j.remote;
+    if (filter === 'saved') return j.status === 'saved';
+    if (filter === 'Match≥80') return j.matchScore >= 80;
+    return true;
+  });
+
+  return (
+    <div className="ab" style={{ flexDirection:'row' }}>
+      <SideRail active="jobs" counts={counts} onNav={onNav} onLogout={onLogout} />
+      <main style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0 }}>
+        <TopBar title="Jobs feed"
+          subtitle={loading ? 'Loading…' : `${total} matches · ${jobs.filter(j=>j.postedAgo?.includes('h')).length} new today`}
+          right={<>
+            <div style={{ height:36, padding:'0 12px', border:'1px solid var(--line)', borderRadius:8, display:'flex', alignItems:'center', gap:8, background:'#fff', minWidth:240, color:'var(--ink-3)', fontSize:13 }}>
+              <span>⌕</span>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search role, company, skill…"
+                style={{ border:0, outline:'none', font:'inherit', fontSize:13, color:'var(--ink)', background:'transparent', flex:1 }} />
+            </div>
+            <button className="btn" onClick={onRunScan} disabled={scanning}>{scanning ? 'Scanning…' : 'Scan now'}</button>
+            <button className="btn primary" onClick={() => onNav('settings')}>Settings</button>
+          </>}
+        />
+
+        <div style={{ padding:'12px 28px', borderBottom:'1px solid var(--line)', display:'flex', alignItems:'center', gap:8, background:'#fbfaf6', flexShrink:0 }}>
+          {filters.map(f => (
+            <span key={f.id} className={`chip${filter===f.id?' active':''}`} onClick={() => onFilter(f.id)}>{f.label}</span>
+          ))}
+        </div>
+
+        <div style={{ flex:1, padding:14, overflow:'auto' }}>
+          {loading ? (
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100%', gap:12, color:'var(--ink-3)', fontSize:14 }}>
+              <span className="spinner" /> Fetching jobs from 3 sources…
+            </div>
+          ) : (
+            <div className="card" style={{ overflow:'hidden' }}>
+              <div style={{ padding:'10px 18px', borderBottom:'1px solid var(--line)', display:'flex', alignItems:'center', justifyContent:'space-between', background:'#fbfaf6' }}>
+                <span className="label">{displayed.length} result{displayed.length !== 1 ? 's' : ''} shown</span>
+                <span className="label">Match</span>
+              </div>
+              {displayed.length === 0 ? (
+                <div style={{ padding:40, textAlign:'center', color:'var(--ink-3)', fontSize:14 }}>No jobs match your current filters.</div>
+              ) : (
+                <div style={{ display:'flex', flexDirection:'column' }}>
+                  {displayed.map((j, i) => (
+                    <React.Fragment key={j.id}>
+                      <JobRow job={j} selected={j.id === selectedId} onClick={() => onSelectJob(j.id)} />
+                      {i < displayed.length-1 && <hr className="hr" />}
+                    </React.Fragment>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// ─── JOB DETAIL ──────────────────────────────────────────────
+const JobDetail = ({ jobId, onBack, onNav, counts, userName, onLogout }) => {
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [toast, showToast] = useToast();
+
+  useEffect(() => {
+    setLoading(true);
+    api.get(`/api/jobs/${jobId}`).then(d => { setJob(d); setLoading(false); }).catch(() => setLoading(false));
+  }, [jobId]);
+
+  const setStatus = async (status) => {
+    await api.post(`/api/jobs/${jobId}/status`, { status });
+    setJob(j => ({ ...j, status }));
+    showToast(status === 'saved' ? 'Job saved ✓' : status === 'applied' ? 'Marked as applied ✓' : 'Archived');
+  };
+
+  if (loading) return <div className="ab" style={{ alignItems:'center', justifyContent:'center' }}><span className="spinner" /></div>;
+  if (!job) return <div className="ab" style={{ alignItems:'center', justifyContent:'center', color:'var(--ink-3)' }}>Job not found</div>;
+
+  return (
+    <div className="ab" style={{ flexDirection:'row' }}>
+      <SideRail active="jobs" counts={{ ...counts, userName }} onNav={onNav} onLogout={onLogout} />
+      <main style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0 }}>
+        <TopBar title={<span style={{ cursor:'pointer' }} onClick={onBack}>← Back to Jobs feed</span>}
+          right={<>
+            <button className="btn" onClick={() => setStatus(job.status==='saved'?'new':'saved')}>{job.status==='saved'?'Unsave':'Save'}</button>
+            <button className="btn" onClick={() => setStatus('archived')}>Archive</button>
+            <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn primary">Apply on {job.source} ↗</a>
+          </>}
+        />
+
+        <div style={{ flex:1, overflow:'auto', display:'grid', gridTemplateColumns:'1fr 360px', gap:0 }}>
+          <div style={{ padding:'28px 36px', display:'flex', flexDirection:'column', gap:20, overflow:'auto' }}>
+            <div style={{ display:'flex', gap:16, alignItems:'flex-start' }}>
+              <CompanyMark co={job.company} />
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:13, color:'var(--ink-2)' }}>{job.company}</div>
+                <h1 style={{ fontSize:24, margin:'2px 0 0', fontWeight:600, letterSpacing:'-0.02em' }}>{job.title}</h1>
+                <div style={{ marginTop:8, display:'flex', gap:8, flexWrap:'wrap' }}>
+                  <span className="chip">{job.location}</span>
+                  {job.salaryText && <span className="chip">{job.salaryText}</span>}
+                  <span className="chip">Posted {job.postedAgo||'recently'} via {job.source}</span>
+                </div>
+              </div>
+              <div style={{ textAlign:'right' }}>
+                <MatchRing pct={job.matchScore} />
+                <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:4 }}>match</div>
+              </div>
+            </div>
+
+            {((job.matchReasons||[]).length > 0 || (job.gaps||[]).length > 0) && (
+              <div className="card" style={{ padding:16, display:'flex', gap:24 }}>
+                {(job.matchReasons||[]).length > 0 && (
+                  <div style={{ flex:1 }}>
+                    <div className="label" style={{ marginBottom:6 }}>Why this matched</div>
+                    <ul style={{ margin:0, paddingLeft:18, fontSize:13, lineHeight:1.6, color:'var(--ink)' }}>
+                      {job.matchReasons.map((r,i) => <li key={i}>{r}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {(job.gaps||[]).length > 0 && (
+                  <>
+                    <div style={{ width:1, background:'var(--line)' }} />
+                    <div style={{ flex:1 }}>
+                      <div className="label" style={{ marginBottom:6 }}>Gaps</div>
+                      <ul style={{ margin:0, paddingLeft:18, fontSize:13, lineHeight:1.6, color:'var(--ink-2)' }}>
+                        {job.gaps.map((g,i) => <li key={i}>{g}</li>)}
+                      </ul>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div>
+              <div className="label" style={{ marginBottom:8 }}>Description</div>
+              <div style={{ fontSize:14, lineHeight:1.65, color:'var(--ink)', whiteSpace:'pre-wrap' }}>
+                {(job.description||'No description available.').slice(0, 3000)}
+              </div>
+            </div>
+          </div>
+
+          <aside style={{ borderLeft:'1px solid var(--line)', background:'#fbfaf6', padding:20, display:'flex', flexDirection:'column', gap:16, overflow:'auto' }}>
+            <div>
+              <div className="label" style={{ marginBottom:8 }}>About {job.company}</div>
+              <div className="imgph" style={{ height:80 }}>company cover</div>
+            </div>
+            <hr className="hr" />
+            <div>
+              <div className="label" style={{ marginBottom:8 }}>Tags</div>
+              <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                {(job.tags||[]).map(t => <span key={t} className="chip">{t}</span>)}
+              </div>
+            </div>
+            <div style={{ marginTop:'auto' }}>
+              <a href={job.url} target="_blank" rel="noopener noreferrer" className="btn primary" style={{ width:'100%', justifyContent:'center' }}>Apply now ↗</a>
+            </div>
+          </aside>
+        </div>
+      </main>
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+};
+
+// ─── SETTINGS ────────────────────────────────────────────────
+const Settings = ({ initialData, onNav, counts, userName, showToast, onLogout }) => {
+  const [data, setData] = useState(initialData);
+  const [saving, setSaving] = useState(false);
+  const [testSending, setTestSending] = useState(false);
+  const up = (d) => setData(s => ({ ...s, ...d }));
+  const upPref = (d) => setData(s => ({ ...s, preferences: { ...s.preferences, ...d } }));
+
+  const save = async () => {
+    setSaving(true);
+    const r = await api.post('/api/settings', {
+      user: { name: data.user.name, email: data.user.email, headline: data.user.headline },
+      preferences: data.preferences,
+    });
+    setSaving(false);
+    if (r.ok) showToast('Settings saved ✓');
+  };
+
+  const sendTest = async () => {
+    setTestSending(true);
+    const r = await api.post('/api/digest/send-test', { email: data.preferences.digestEmail });
+    setTestSending(false);
+    if (r.ok) showToast(`Test digest sent to ${r.sentTo} ✓`);
+    else showToast('Failed: ' + r.error);
+  };
+
+  const toggle = (field, val) => {
+    const cur = data.preferences[field] || [];
+    upPref({ [field]: cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val] });
+  };
+
+  const sources = [
+    { name:'Remotive',  status:'connected', last:'~1h ago', count:60 },
+    { name:'Arbeitnow', status:'connected', last:'~1h ago', count:40 },
+    { name:'The Muse',  status:'connected', last:'~1h ago', count:30 },
+    { name:'LinkedIn',  status:'off', last:'—', count:0 },
+    { name:'Greenhouse',status:'off', last:'—', count:0 },
+    { name:'Indeed',    status:'off', last:'—', count:0 },
+  ];
+
+  const SecHead = ({ title, lede, children }) => (
+    <section style={{ display:'grid', gridTemplateColumns:'240px 1fr', gap:32, padding:'28px 0', borderBottom:'1px solid var(--line)' }}>
+      <div>
+        <h3 style={{ fontSize:15, margin:0, fontWeight:600 }}>{title}</h3>
+        <p style={{ fontSize:13, color:'var(--ink-2)', lineHeight:1.5, margin:'6px 0 0' }}>{lede}</p>
+      </div>
+      <div>{children}</div>
+    </section>
+  );
+
+  return (
+    <div className="ab" style={{ flexDirection:'row' }}>
+      <SideRail active="" counts={{ ...counts, userName }} onNav={onNav} onLogout={onLogout} />
+      <main style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0 }}>
+        <TopBar title="Settings" subtitle="Sources, schedule, profile"
+          right={<button className="btn primary" onClick={save} disabled={saving}>{saving?'Saving…':'Save changes'}</button>} />
+
+        <div style={{ padding:'0 28px', borderBottom:'1px solid var(--line)', display:'flex', gap:4, background:'#fff', flexShrink:0 }}>
+          {['Sources','Digest','Profile & CV','Filters'].map((t,i) => (
+            <div key={t} style={{ padding:'14px 14px 12px', fontSize:13, fontWeight:i===0?600:500, color:i===0?'var(--ink)':'var(--ink-3)', borderBottom:i===0?'2px solid var(--ink)':'2px solid transparent', marginBottom:-1 }}>{t}</div>
+          ))}
+        </div>
+
+        <div style={{ flex:1, padding:'0 28px', overflow:'auto' }}>
+          <SecHead title="Job sources" lede="Connect APIs we query each morning. Brief de-duplicates listings by company + role.">
+            <div className="card" style={{ overflow:'hidden' }}>
+              {sources.map(s => (
+                <div key={s.name} style={{ display:'grid', gridTemplateColumns:'32px 1fr auto auto', gap:14, alignItems:'center', padding:'14px 16px', borderBottom:'1px solid var(--line)' }}>
+                  <div style={{ width:28, height:28, borderRadius:6, background:'#fbfaf6', border:'1px solid var(--line)', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize:12 }}>{s.name[0]}</div>
+                  <div>
+                    <div style={{ fontSize:14, fontWeight:500 }}>{s.name}</div>
+                    <div style={{ fontSize:12, color:'var(--ink-3)' }}>Last sync {s.last} · {s.count} jobs this week</div>
+                  </div>
+                  <span className="chip">
+                    <span style={{ width:6, height:6, borderRadius:3, background:s.status==='connected'?'var(--good)':'#cfcabd' }} />
+                    {s.status === 'connected' ? 'Active' : 'Inactive'}
+                  </span>
+                  <button className="btn" style={{ height:32, fontSize:13 }}>{s.status==='connected'?'Manage':'Connect'}</button>
+                </div>
+              ))}
+              <div style={{ padding:14, display:'flex', justifyContent:'flex-end' }}>
+                <button className="btn">+ Add custom RSS / Greenhouse board</button>
+              </div>
+            </div>
+          </SecHead>
+
+          <SecHead title="Morning digest" lede="One email a day at the time you choose, with your top matches from the last 24 hours.">
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:18 }}>
+              <div className="field">
+                <label>Send to</label>
+                <input value={data.preferences.digestEmail||''} onChange={e => upPref({ digestEmail:e.target.value })} placeholder="you@email.com" />
+              </div>
+              <div className="field">
+                <label>Send at</label>
+                <div style={{ display:'flex', gap:8 }}>
+                  <select value={data.preferences.digestTime||'08:00'} onChange={e => upPref({ digestTime:e.target.value })} style={{ flex:1, height:40, padding:'0 12px', border:'1px solid var(--line)', borderRadius:8, background:'#fff', font:'inherit', fontSize:14 }}>
+                    {['06:00','07:00','08:00','09:00','10:00'].map(t => <option key={t}>{t}</option>)}
+                  </select>
+                  <select value={data.preferences.digestTimezone||'Europe/Berlin'} onChange={e => upPref({ digestTimezone:e.target.value })} style={{ flex:1.4, height:40, padding:'0 12px', border:'1px solid var(--line)', borderRadius:8, background:'#fff', font:'inherit', fontSize:14 }}>
+                    <option>Europe/Berlin</option><option>Europe/London</option><option>America/New_York</option><option>America/Los_Angeles</option>
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label>Days</label>
+                <div style={{ display:'flex', gap:4 }}>
+                  {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => (
+                    <span key={d} className={`chip${(data.preferences.digestDays||[]).includes(d)?' active':''}`} style={{ width:44, justifyContent:'center' }} onClick={() => toggle('digestDays',d)}>{d}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="field">
+                <label>Max jobs per email</label>
+                <select value={data.preferences.digestMaxJobs||10} onChange={e => upPref({ digestMaxJobs:parseInt(e.target.value) })} style={{ height:40, padding:'0 12px', border:'1px solid var(--line)', borderRadius:8, background:'#fff', font:'inherit', fontSize:14 }}>
+                  <option value={5}>5</option><option value={10}>10</option><option value={20}>20</option><option value={50}>All matches above 80%</option>
+                </select>
+              </div>
+              <div style={{ gridColumn:'1/-1', display:'flex', alignItems:'center', gap:10, padding:12, background:'#fbfaf6', borderRadius:8 }}>
+                <span className="dot" style={{ background:'var(--good)' }} />
+                <span style={{ fontSize:13 }}>Next send: <b>Tomorrow, {data.preferences.digestTime||'08:00'} {data.preferences.digestTimezone||'Europe/Berlin'}</b></span>
+                <button className="btn ghost" style={{ marginLeft:'auto', height:30, fontSize:12 }} onClick={sendTest} disabled={testSending || !data.preferences.digestEmail}>{testSending?'Sending…':'Send a test now'}</button>
+                <button className="btn ghost" style={{ height:30, fontSize:12 }} onClick={() => upPref({ digestEnabled:!data.preferences.digestEnabled })}>
+                  {data.preferences.digestEnabled?'Pause':'Resume'}
+                </button>
+              </div>
+            </div>
+          </SecHead>
+
+          <SecHead title="Profile & CV" lede="What we know about you. Edits here re-rank tomorrow's digest.">
+            <div style={{ display:'flex', gap:16, alignItems:'flex-start' }}>
+              <div className="card" style={{ padding:16, flex:1, display:'flex', flexDirection:'column', gap:10 }}>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+                  <span style={{ fontSize:14, fontWeight:600 }}>{data.user.cvFilename || 'No CV uploaded'}</span>
+                  {data.user.cvFilename && <span className="pill">uploaded</span>}
+                </div>
+                <div style={{ fontSize:12, color:'var(--ink-3)' }}>
+                  {data.user.experienceYears||0} yrs experience · {(data.user.cvSkills||[]).length} skills · {(data.user.cvTitles||[]).length} prior titles
+                </div>
+                <div style={{ display:'flex', gap:8, marginTop:6 }}>
+                  <button className="btn" style={{ height:32 }}>Replace CV</button>
+                </div>
+              </div>
+              <div className="card" style={{ padding:16, flex:1, display:'flex', flexDirection:'column', gap:10 }}>
+                <div className="field">
+                  <label>Name</label>
+                  <input value={data.user.name||''} onChange={e => up({ user:{ ...data.user, name:e.target.value } })} />
+                </div>
+                <div className="field">
+                  <label>Headline</label>
+                  <input value={data.user.headline||''} onChange={e => up({ user:{ ...data.user, headline:e.target.value } })} placeholder="Senior Engineer · 6 yrs · TypeScript / React" />
+                </div>
+              </div>
+            </div>
+          </SecHead>
+
+          <SecHead title="Search filters" lede="Fine-tune what jobs appear in your feed.">
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:18 }}>
+              <div className="field">
+                <label>Target roles</label>
+                <TagInput tags={data.preferences.roles||[]} onChange={v => upPref({ roles:v })} />
+              </div>
+              <div className="field">
+                <label>Must-have skills</label>
+                <TagInput tags={data.preferences.mustHaveSkills||[]} onChange={v => upPref({ mustHaveSkills:v })} />
+              </div>
+              <div className="field">
+                <label>Seniority</label>
+                <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                  {['Junior','Mid','Senior','Staff+','Lead'].map(o => (
+                    <span key={o} className={`chip${(data.preferences.seniority||[]).includes(o)?' active':''}`} onClick={() => toggle('seniority',o)}>{o}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="field">
+                <label>Remote policy</label>
+                <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                  {['On-site','Hybrid','Remote (EU)','Remote (Global)'].map(o => (
+                    <span key={o} className={`chip${(data.preferences.remotePolicy||[]).includes(o)?' active':''}`} onClick={() => toggle('remotePolicy',o)}>{o}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SecHead>
+          <div style={{ height:40 }} />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// ─── ROOT APP ────────────────────────────────────────────────
+const App = () => {
+  const [screen, setScreen]         = useState('loading');
+  const [onbStep, setOnbStep]       = useState(1);
+  const [toast, showToast]          = useToast();
+
+  // Onboarding state
+  const [cvData, setCvData]         = useState({ file:null, filename:'', parsed:null });
+  const [prefs, setPrefs]           = useState({
+    roles:[], seniority:['Senior','Staff+'], workType:['Full-time'],
+    minSalary:80000, salaryCurrency:'EUR',
+    mustHaveSkills:[], niceToHaveSkills:[], excludeIndustries:[], companySizes:[],
+  });
+  const [location, setLocation]     = useState({ cities:[], remotePolicy:['Remote (EU)','Remote (Global)'], relocation:'No', visaSponsorship:false, digestEmail:'', digestTime:'08:00', digestTimezone:'Europe/Berlin' });
+  const [userData, setUserData]     = useState({ name:'', email:'', headline:'' });
+
+  // App state
+  const [jobs, setJobs]             = useState([]);
+  const [jobsTotal, setJobsTotal]   = useState(0);
+  const [jobsLoading, setJobsLoading] = useState(false);
+  const [scanning, setScanning]     = useState(false);
+  const [filter, setFilter]         = useState('all');
+  const [selectedJobId, setSelectedJobId] = useState(null);
+  const [settingsData, setSettingsData] = useState(null);
+
+  // Boot: if no token → show auth, else check onboarding
+  useEffect(() => {
+    if (!getToken()) { setScreen('auth'); return; }
+    api.get('/api/status').then(r => {
+      setScreen(r.onboardingComplete ? 'dashboard' : 'onboarding');
+      if (r.onboardingComplete) loadJobs();
+    }).catch(() => setScreen('auth'));
+  }, []);
+
+  const loadJobs = async (force = false) => {
+    setJobsLoading(true);
+    try {
+      const r = await api.get(`/api/jobs${force ? '?force=1' : ''}`);
+      setJobs(r.jobs || []);
+      setJobsTotal(r.total || 0);
+    } finally { setJobsLoading(false); }
+  };
+
+  // ── Onboarding handlers ──
+  const handleOnbNext = async () => {
+    if (onbStep === 1) {
+      if (!cvData.file) return;
+      setJobsLoading(true);
+      try {
+        const r = await api.upload('/api/onboarding/upload', cvData.file);
+        if (r.error) { showToast('Parse error: ' + r.error); return; }
+        setCvData(s => ({ ...s, parsed: r }));
+        setUserData(s => ({ ...s, name: r.name || s.name }));
+        // Seed skills from CV
+        setPrefs(s => ({
+          ...s,
+          mustHaveSkills: r.skills?.slice(0, 3) || [],
+          niceToHaveSkills: r.skills?.slice(3, 8) || [],
+        }));
+        setOnbStep(2);
+      } finally { setJobsLoading(false); }
+    } else if (onbStep === 2) {
+      setOnbStep(3);
+    } else if (onbStep === 3) {
+      setJobsLoading(true);
+      try {
+        const name = location._userName || userData.name;
+        await api.post('/api/onboarding/complete', {
+          user: { name, email: location.digestEmail || '', headline: userData.headline || '', experienceYears: cvData.parsed?.experienceYears || 0 },
+          preferences: { ...prefs, ...location, digestEnabled: true },
+        });
+        setScreen('dashboard');
+        loadJobs();
+      } finally { setJobsLoading(false); }
+    }
+  };
+
+  const handleRunScan = async () => {
+    setScanning(true);
+    await loadJobs(true);
+    setScanning(false);
+    showToast('Scan complete ✓');
+  };
+
+  const handleNav = (dest) => {
+    if (dest === 'settings') {
+      api.get('/api/settings').then(d => {
+        setSettingsData(d);
+        setScreen('settings');
+      });
+    } else if (dest === 'jobs' || dest === 'all') {
+      setScreen('dashboard'); setFilter('all');
+    } else if (dest === 'saved') {
+      setScreen('dashboard'); setFilter('saved');
+    } else if (dest === 'applied') {
+      setScreen('dashboard'); setFilter('applied');
+    } else if (dest === 'archived') {
+      setScreen('dashboard'); setFilter('archived');
+    }
+  };
+
+  const handleSelectJob = (id) => {
+    setSelectedJobId(id);
+    setScreen('job-detail');
+  };
+
+  const counts = {
+    total: jobsTotal,
+    saved: jobs.filter(j => j.status==='saved').length,
+    applied: jobs.filter(j => j.status==='applied').length,
+    userName: userData.name || (settingsData?.user?.name) || '',
+  };
+
+  const handleLogout = () => { clearToken(); setScreen('auth'); setJobs([]); setOnbStep(1); };
+
+  // ── Render ──
+  if (screen === 'loading') return (
+    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100vh', gap:16, color:'var(--ink-3)', fontSize:14 }}>
+      <span className="spinner" /> Loading Brief…
+    </div>
+  );
+
+  if (screen === 'auth') return (
+    <AuthScreen onAuth={({ name, email, onboardingComplete }) => {
+      setUserData(s => ({ ...s, name, email }));
+      if (onboardingComplete) { setScreen('dashboard'); loadJobs(); }
+      else setScreen('onboarding');
+    }} />
+  );
+
+  if (screen === 'onboarding') {
+    if (onbStep === 1) return <Step1 data={cvData}
+      onUpdate={d => setCvData(s => ({ ...s, ...d }))}
+      onNext={handleOnbNext} loading={jobsLoading} />;
+    if (onbStep === 2) return <Step2 data={prefs}
+      onUpdate={d => setPrefs(s => ({ ...s, ...d }))}
+      onBack={() => setOnbStep(1)} onNext={handleOnbNext} />;
+    return <Step3 data={location} userData={userData}
+      onUpdate={d => setLocation(s => ({ ...s, ...d }))}
+      onBack={() => setOnbStep(2)} onNext={handleOnbNext} loading={jobsLoading} />;
+  }
+
+  if (screen === 'job-detail') return (
+    <>
+      <JobDetail jobId={selectedJobId} onBack={() => setScreen('dashboard')} onNav={handleNav} counts={counts} userName={counts.userName} onLogout={handleLogout} />
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+
+  if (screen === 'settings' && settingsData) return (
+    <>
+      <Settings initialData={settingsData} onNav={(d) => { if (d==='jobs'||d==='dashboard') { setScreen('dashboard'); loadJobs(); } else handleNav(d); }} counts={counts} userName={counts.userName} showToast={showToast} onLogout={handleLogout} />
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+
+  return (
+    <>
+      <Dashboard jobs={jobs} loading={jobsLoading} total={jobsTotal} filter={filter}
+        onFilter={setFilter} onSelectJob={handleSelectJob} selectedId={selectedJobId}
+        onNav={handleNav} userName={counts.userName}
+        onRunScan={handleRunScan} scanning={scanning} onLogout={handleLogout} />
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+.env
+brief.db
+brief.db-shm
+brief.db-wal
